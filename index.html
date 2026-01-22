@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>XAUUSD P&L (Mobile)</title>
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --card:#12141b;
+      --stroke:#232635;
+      --text:#eef0ff;
+      --muted:#a9adc3;
+      --good:#16c784;
+      --bad:#ff4d4f;
+      --btn:#1b1f2d;
+      --btn2:#232a3d;
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:linear-gradient(180deg,#0b0c10 0%, #0b0c10 40%, #0d1020 100%);
+      color:var(--text);
+      padding:18px 14px calc(22px + env(safe-area-inset-bottom));
+    }
+    .wrap{max-width:520px;margin:0 auto}
+    .title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+    h1{font-size:18px;margin:0;font-weight:800;letter-spacing:.2px}
+    .tag{font-size:11px;color:var(--muted);border:1px solid var(--stroke);padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.03)}
+    .card{
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--stroke);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow:0 10px 30px rgba(0,0,0,.35);
+      backdrop-filter: blur(8px);
+    }
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .full{grid-column:1 / -1}
+    label{display:block;font-size:11px;color:var(--muted);margin:0 0 6px}
+    input,select{
+      width:100%;
+      padding:12px 12px;
+      font-size:15px;
+      border-radius:14px;
+      border:1px solid var(--stroke);
+      background:rgba(0,0,0,.25);
+      color:var(--text);
+      outline:none;
+    }
+    input:focus,select:focus{border-color:#3a4270}
+    .seg{
+      display:flex;
+      gap:10px;
+      margin:10px 0 0;
+    }
+    .seg button{
+      flex:1;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--stroke);
+      background:var(--btn);
+      color:var(--text);
+      font-size:14px;
+      font-weight:700;
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .seg button:active{transform:scale(.99)}
+    .seg .active{
+      background:linear-gradient(180deg,var(--btn2),var(--btn));
+      border-color:#3a4270;
+    }
+    .actions{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .actions button{
+      padding:13px 12px;
+      border-radius:14px;
+      border:1px solid var(--stroke);
+      background:linear-gradient(180deg,#2a3350,#1b2034);
+      color:var(--text);
+      font-size:14px;
+      font-weight:800;
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .actions .ghost{
+      background:rgba(255,255,255,.04);
+      font-weight:700;
+    }
+    .result{
+      margin-top:12px;
+      border-radius:var(--radius);
+      border:1px dashed #2e3350;
+      padding:12px;
+      background:rgba(0,0,0,.18);
+    }
+    .pnl{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .pnl .big{
+      font-size:24px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .pnl .small{
+      font-size:12px;
+      color:var(--muted);
+      text-align:right;
+      line-height:1.2;
+    }
+    .kvs{margin-top:10px;display:grid;gap:8px}
+    .kv{
+      display:flex;justify-content:space-between;gap:14px;
+      padding:10px 10px;border-radius:14px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+      font-size:13px;
+    }
+    .kv span{color:var(--muted)}
+    .good{color:var(--good)}
+    .bad{color:var(--bad)}
+    .hint{margin-top:10px;font-size:11px;color:var(--muted);line-height:1.35}
+    .copybox{
+      margin-top:10px;
+      padding:10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+    }
+    .copybox code{color:var(--text);font-size:12px}
+    .copybtn{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--stroke);
+      background:rgba(0,0,0,.25);
+      color:var(--text);
+      font-weight:800;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .footer{margin-top:12px;font-size:11px;color:var(--muted);text-align:center}
+    @media (max-width:420px){
+      .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">
+      <h1>XAUUSD P&L Calculator</h1>
+      <div class="tag">Mobile • Free • Offline</div>
+    </div>
+
+    <div class="card">
+      <!-- Direction segmented control -->
+      <div class="seg" role="tablist" aria-label="Direction">
+        <button id="btnBuy" class="active" type="button" onclick="setDir('buy')">BUY</button>
+        <button id="btnSell" type="button" onclick="setDir('sell')">SELL</button>
+      </div>
+      <input id="direction" type="hidden" value="buy" />
+
+      <div style="height:12px"></div>
+
+      <div class="grid">
+        <div>
+          <label>Entry</label>
+          <input id="entry" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 4796.56" value="4796.56" />
+        </div>
+        <div>
+          <label>Exit</label>
+          <input id="exit" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 4796.87" value="4796.87" />
+        </div>
+
+        <div>
+          <label>Lot Size</label>
+          <input id="lot" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 0.10" value="0.10" />
+        </div>
+        <div>
+          <label>Leverage (1:100 → 100)</label>
+          <input id="leverage" type="number" step="1" inputmode="numeric" placeholder="e.g. 100" value="100" />
+        </div>
+
+        <div class="full">
+          <label>Contract Size (oz per 1 lot)</label>
+          <input id="contractSize" type="number" step="1" inputmode="numeric" value="100" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" onclick="calc()">CALCULATE</button>
+        <button class="ghost" type="button" onclick="resetAll()">RESET</button>
+      </div>
+
+      <div class="result" id="result" style="display:none;">
+        <div class="pnl">
+          <div>
+            <div class="small" style="color:var(--muted);font-size:12px;">Profit / Loss</div>
+            <div id="pnl" class="big">$0.00</div>
+          </div>
+          <div class="small">
+            <div id="moveLine">Move: 0.00</div>
+            <div id="ozLine">Size: 0.00 oz</div>
+          </div>
+        </div>
+
+        <div class="kvs">
+          <div class="kv"><div><span>Points</span></div><div id="points">0.0</div></div>
+          <div class="kv"><div><span>Pips</span></div><div id="pips">0.0</div></div>
+          <div class="kv"><div><span>Notional (Entry)</span></div><div id="notional">$0.00</div></div>
+          <div class="kv"><div><span>Est. Margin</span></div><div id="margin">$0.00</div></div>
+          <div class="kv"><div><span>ROI on Margin</span></div><div id="roi">0.00%</div></div>
+        </div>
+
+        <div class="hint">
+          Assumes standard XAUUSD: 1 lot = 100 oz. Leverage affects margin only. Spread/fees not included.
+        </div>
+
+        <div class="copybox">
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Share summary (WhatsApp/Discord):</div>
+            <code id="shareText">—</code>
+          </div>
+          <button class="copybtn" type="button" onclick="copyShare()">COPY</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Formula: BUY = (Exit − Entry) × Lot × ContractSize | SELL = (Entry − Exit) × Lot × ContractSize
+    </div>
+  </div>
+
+<script>
+  function setDir(dir){
+    document.getElementById("direction").value = dir;
+    document.getElementById("btnBuy").classList.toggle("active", dir==="buy");
+    document.getElementById("btnSell").classList.toggle("active", dir==="sell");
+  }
+
+  function nf2(n){ return new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(n); }
+  function pct(n){ return (n*100).toFixed(2) + "%"; }
+
+  function calc(){
+    const dir = document.getElementById("direction").value;
+    const entry = Number(document.getElementById("entry").value);
+    const exitP = Number(document.getElementById("exit").value);
+    const lot = Number(document.getElementById("lot").value);
+    const lev = Number(document.getElementById("leverage").value);
+    const cs = Number(document.getElementById("contractSize").value);
+
+    if(!(entry>0) || !(exitP>0) || !(lot>0) || !(lev>0) || !(cs>0)){
+      alert("Please enter valid positive numbers.");
+      return;
+    }
+
+    const oz = lot * cs;
+    const move = (dir==="buy") ? (exitP - entry) : (entry - exitP); // positive = profit
+    const pnl = move * oz;
+
+    const points = move / 0.01; // 1 point = 0.01
+    const pips = move / 0.10;   // 1 pip = 0.10
+    const notional = entry * oz;
+    const margin = notional / lev;
+    const roi = pnl / margin;
+
+    document.getElementById("result").style.display = "block";
+
+    const pnlEl = document.getElementById("pnl");
+    pnlEl.textContent = (pnl>=0?"+$":"-$") + nf2(Math.abs(pnl));
+    pnlEl.classList.remove("good","bad");
+    pnlEl.classList.add(pnl>=0 ? "good" : "bad");
+
+    document.getElementById("moveLine").textContent = "Move: " + (move>=0?"+":"") + move.toFixed(2);
+    document.getElementById("ozLine").textContent = "Size: " + nf2(oz) + " oz";
+
+    document.getElementById("points").textContent = (points>=0?"+":"") + points.toFixed(1);
+    document.getElementById("pips").textContent = (pips>=0?"+":"") + pips.toFixed(1);
+    document.getElementById("notional").textContent = "$" + nf2(notional);
+    document.getElementById("margin").textContent = "$" + nf2(margin);
+    document.getElementById("roi").textContent = pct(roi);
+
+    // Share text (compact)
+    const side = dir.toUpperCase();
+    const share = `XAUUSD ${side} | Entry ${entry.toFixed(2)} → Exit ${exitP.toFixed(2)} | Lot ${lot} | P/L ${(pnl>=0?"+":"-")}$${nf2(Math.abs(pnl))} | Move ${(move>=0?"+":"")}${move.toFixed(2)} | Margin ~$${nf2(margin)}`;
+    document.getElementById("shareText").textContent = share;
+  }
+
+  function resetAll(){
+    setDir("buy");
+    document.getElementById("entry").value = "";
+    document.getElementById("exit").value = "";
+    document.getElementById("lot").value = "0.10";
+    document.getElementById("leverage").value = "100";
+    document.getElementById("contractSize").value = "100";
+    document.getElementById("result").style.display = "none";
+  }
+
+  async function copyShare(){
+    const txt = document.getElementById("shareText").textContent;
+    if(!txt || txt==="—"){ alert("Calculate first."); return; }
+    try{
+      await navigator.clipboard.writeText(txt);
+      alert("Copied ✅");
+    }catch(e){
+      // Fallback
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      alert("Copied ✅");
+    }
+  }
+
+  // Auto-calc on Enter key (mobile friendly)
+  ["entry","exit","lot","leverage","contractSize"].forEach(id=>{
+    document.getElementById(id).addEventListener("keydown",(e)=>{
+      if(e.key==="Enter") calc();
+    });
+  });
+</script>
+</body>
+</html>
